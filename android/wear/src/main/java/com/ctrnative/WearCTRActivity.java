@@ -237,7 +237,7 @@ public class WearCTRActivity extends SDLActivity implements SensorEventListener 
 
             romInbox = new RomInbox(this, assetsDir, new RomInbox.Listener() {
                 @Override
-                public void onServerReady(String url, android.graphics.Bitmap qrBitmap) {
+                public void onServerReady(String url, boolean[][] qrBitmap) {
                     if (transferView != null) {
                         transferView.setQrCode(url, qrBitmap);
                     }
@@ -253,7 +253,7 @@ public class WearCTRActivity extends SDLActivity implements SensorEventListener 
                 @Override
                 public void onFileReceived(File file) {
                     if (transferView != null) {
-                        transferView.setStatus("Asset CTR recebido! Reiniciando...", android.graphics.Color.rgb(46, 213, 115));
+                        transferView.setStatus(RomTransferView.okText(), android.graphics.Color.rgb(102, 242, 140));
                     }
                     if (romInbox != null) {
                         romInbox.stop();
