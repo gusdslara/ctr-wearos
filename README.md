@@ -43,12 +43,16 @@ adb connect <WATCH_IP>:<PORT>
 adb install -r android/wear/build/outputs/apk/debug/wear-debug.apk
 ```
 
-### 3. Game Assets Setup
-CTR requires retail NTSC-U game assets to run:
-1. On first launch, grant the storage permission and click **"Select File"** in the asset dialog.
-2. Select your `ctr-u.bin` or `BIGFILE.BIG`.
-3. Or manually copy your game assets to:
-   `/storage/emulated/0/Android/data/com.ctrnative/files/assets/`
+### 3. Game Disc Setup
+CTR needs your own Crash Team Racing (USA) disc image. Open the app on the watch: it shows the transfer screen. Accepted: `.bin` + `.cue` (send both together), `.chd` (converted on the watch) or a raw-sector `.iso`/`.img`. Plain 2048-byte `.iso` files are refused (they lack the XA audio sectors). No internet needed:
+
+| Route | How | Speed |
+| :--- | :--- | :--- |
+| **Wi-Fi** | Phone/PC on the same Wi-Fi as the watch (the router needs no internet): scan the QR or type the address, pick the files. | Fastest — use this for a full CD image |
+| **Watch network** | No router: long-press the QR (or tap when there is no Wi-Fi). Scan QR 1 to join the watch's own network, tap, scan QR 2. Not every watch supports it. | Fast |
+| **Bluetooth** | Companion phone app (`android/companion`, same package and signing key as the watch app). Switches to Wi-Fi by itself when it can reach the watch. | Slow for a CD image (can take an hour); fine as a last resort |
+
+The disc is checked (raw MODE2 sectors, boot file `SCUS_944.26`) and saved as `ctr-u.bin`. You can also `adb push` it to `/sdcard/Android/data/com.ctrnative.wear/files/assets/ctr-u.bin`. **No build ever contains game data.**
 
 ---
 

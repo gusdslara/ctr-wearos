@@ -235,45 +235,26 @@ public class WearCTRActivity extends SDLActivity implements SensorEventListener 
                 ViewGroup.LayoutParams.MATCH_PARENT
             ));
 
-            romInbox = new RomInbox(this, assetsDir, new RomInbox.Listener() {
-                @Override
-                public void onServerReady(String url, boolean[][] qrBitmap) {
-                    if (transferView != null) {
-                        transferView.setQrCode(url, qrBitmap);
-                    }
+            // Wi-Fi QR, the watch's own network and the companion phone app (Bluetooth) at once.
+            romInbox = new RomInbox(this, assetsDir, transferView.listener(file -> {
+                if (romInbox != null) {
+                    romInbox.stop();
                 }
-
-                @Override
-                public void onProgress(int percent) {
-                    if (transferView != null) {
-                        transferView.setProgress(percent);
-                    }
-                }
-
-                @Override
-                public void onFileReceived(File file) {
-                    if (transferView != null) {
-                        transferView.setStatus(RomTransferView.okText(), android.graphics.Color.rgb(102, 242, 140));
-                    }
-                    if (romInbox != null) {
-                        romInbox.stop();
-                    }
-                    rootView.postDelayed(() -> {
-                        Intent intent = getIntent();
-                        finish();
-                        startActivity(intent);
-                    }, 1200);
-                }
-
-                @Override
-                public void onError(String msg) {
-                    if (transferView != null) {
-                        transferView.setStatus(msg, android.graphics.Color.rgb(255, 71, 87));
-                    }
-                }
-            });
+                rootView.postDelayed(() -> {
+                    Intent intent = getIntent();
+                    finish();
+                    startActivity(intent);
+                }, 1200);
+            }));
+            transferView.bind(romInbox);
             romInbox.start();
         }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (romInbox != null) romInbox.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
 
     @Override

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Per game: edit these three values. -->
+<resources>
+    <string name="app_name">Crash Team Racing · Enviar ROM</string>
+    <string name="rominbox_game" translatable="false">Crash Team Racing</string>
+    <color name="rominbox_accent">#FF8A1F</color>
+    <bool name="rominbox_multi">true</bool>
+</resources>

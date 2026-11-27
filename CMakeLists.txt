@@ -147,6 +147,21 @@ if(WIN32)
     target_link_options(ctr_native PRIVATE -static)
 endif()
 
+# ROM inbox: .chd -> raw .bin on the watch (libchdr, BSD-3-Clause). Built in a function so its
+# cache options do not leak into SDL or the game.
+if(ANDROID)
+    function(ctr_add_libchdr)
+        set(CHDR_WANT_TESTS OFF CACHE BOOL "" FORCE)
+        set(CHDR_WANT_RAW_DATA_SECTOR ON CACHE BOOL "" FORCE)
+        set(BUILD_SHARED_LIBS OFF)
+        add_subdirectory(externals/libchdr EXCLUDE_FROM_ALL)
+    endfunction()
+    ctr_add_libchdr()
+    add_library(chdconv SHARED android/wear/src/main/cpp/chd_jni.c)
+    target_compile_definitions(chdconv PRIVATE CHD_JAVA_CLASS="com/ctrnative/Chd")
+    target_link_libraries(chdconv PRIVATE chdr-static)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
     add_test(NAME ctr_native_version COMMAND $<TARGET_FILE:ctr_native> --version)
