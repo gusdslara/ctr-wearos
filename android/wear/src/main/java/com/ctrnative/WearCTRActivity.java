@@ -229,21 +229,32 @@ public class WearCTRActivity extends SDLActivity implements SensorEventListener 
             File assetsDir = getGameAssetsDir();
             if (!assetsDir.exists()) assetsDir.mkdirs();
 
+            // Without the disc the native main returns at once and SDL closes this activity,
+            // taking the transfer screen with it. Keep the SDL surface hidden so its thread
+            // never starts until the restart below.
+            if (SDLActivity.mSurface != null) SDLActivity.mSurface.setVisibility(View.GONE);
+            if (touchOverlay != null) touchOverlay.setVisibility(View.GONE);
+
             transferView = new RomTransferView(this);
             rootView.addView(transferView, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             ));
+            transferView.bringToFront();
 
             // Wi-Fi QR, the watch's own network and the companion phone app (Bluetooth) at once.
             romInbox = new RomInbox(this, assetsDir, transferView.listener(file -> {
                 if (romInbox != null) {
                     romInbox.stop();
                 }
+                // Restart in a fresh process so SDL starts once, with the disc in place.
+                // The delay lets the page/phone see "done" first.
                 rootView.postDelayed(() -> {
-                    Intent intent = getIntent();
-                    finish();
-                    startActivity(intent);
+                    Intent restart = Intent.makeRestartActivityTask(
+                            new android.content.ComponentName(this, WearCTRActivity.class));
+                    startActivity(restart);
+                    finishAffinity();
+                    Runtime.getRuntime().exit(0);
                 }, 1200);
             }));
             transferView.bind(romInbox);
