@@ -21,7 +21,7 @@ mkdir -p "${PACKAGE_DIR}/assets"
 
 cp "${BINARY_PATH}" "${PACKAGE_DIR}/"
 # SDL3 is built as a shared library; the executable has RPATH=$ORIGIN.
-cp -P "${BUILD_DIR}"/externals/SDL/libSDL3.so* "${PACKAGE_DIR}/"
+cp -P "${BUILD_DIR}"/libSDL3.so* "${PACKAGE_DIR}/"
 cp LICENSE "${PACKAGE_DIR}/"
 cp THIRD_PARTY_NOTICES.md "${PACKAGE_DIR}/"
 

@@ -33,10 +33,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gcc-multilib g++-multilib ninja-build \
             libx11-dev:i386 libxext-dev:i386 libgl1-mesa-dev:i386 libasound2-dev:i386 \
-            libudev-dev:i386 libdbus-1-dev:i386 \
-            libpulse-dev libwayland-dev libxkbcommon-dev wayland-protocols
+            libudev-dev:i386 libdbus-1-dev:i386 libxkbcommon-dev:i386
       - run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          export PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-linux-i686.cmake
           cmake --build build
           ctest --test-dir build --output-on-failure
           ./package-linux.sh

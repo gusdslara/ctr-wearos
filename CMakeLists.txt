@@ -148,7 +148,13 @@ if(WIN32)
 endif()
 if(NOT ANDROID AND NOT WIN32 AND NOT APPLE)
     # Find the bundled libSDL3.so next to the executable in release packages.
-    set_target_properties(ctr_native PROPERTIES BUILD_RPATH "\$ORIGIN;${CMAKE_BINARY_DIR}/externals/SDL")
+    set_target_properties(ctr_native PROPERTIES BUILD_WITH_INSTALL_RPATH ON INSTALL_RPATH "\$ORIGIN")
+endif()
+if(NOT ANDROID)
+    # Put the SDL3 shared library next to ctr_native so the build dir already matches a release package.
+    set_target_properties(SDL3-shared PROPERTIES
+        LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 endif()
 
 # ROM inbox: .chd -> raw .bin on the watch (libchdr, BSD-3-Clause). Built in a function so its
