@@ -33,7 +33,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends gcc-multilib g++-multilib ninja-build \
             libx11-dev:i386 libxext-dev:i386 libgl1-mesa-dev:i386 libasound2-dev:i386 \
-            libpulse-dev:i386 libudev-dev:i386 libdbus-1-dev:i386 libwayland-dev:i386 libxkbcommon-dev:i386
+            libudev-dev:i386 libdbus-1-dev:i386 \
+            libpulse-dev libwayland-dev libxkbcommon-dev wayland-protocols
       - run: |
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
           cmake --build build
@@ -80,10 +81,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-        if: steps.keys.outputs.present == 'true'
       - if: steps.keys.outputs.present == 'true'
-        run: sdkmanager --install "cmake;3.22.1" "ndk;27.0.12077973"
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;27.0.12077973" > /dev/null
       - name: Build release-signed APKs
         if: steps.keys.outputs.present == 'true'
         working-directory: android
