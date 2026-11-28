@@ -18,6 +18,8 @@ fi
 rm -rf "${PACKAGE_DIR}" "${DIST_DIR}/${PACKAGE_NAME}.zip"
 mkdir -p "${PACKAGE_DIR}/assets"
 cp "${EXE}" "${DLL}" LICENSE THIRD_PARTY_NOTICES.md "${PACKAGE_DIR}/"
+# Drop debug info (the build uses -g everywhere).
+i686-w64-mingw32-strip --strip-debug "${PACKAGE_DIR}/ctr_native.exe" "${PACKAGE_DIR}/SDL3.dll" || true
 # MinGW runtime DLLs, when the toolchain links them dynamically.
 for dll in libwinpthread-1.dll libgcc_s_dw2-1.dll libstdc++-6.dll; do
     src="$(i686-w64-mingw32-gcc -print-file-name="${dll}" 2>/dev/null || true)"
