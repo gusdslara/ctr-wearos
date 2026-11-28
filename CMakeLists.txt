@@ -146,6 +146,10 @@ target_link_options(ctr_native PRIVATE -static-libgcc)
 if(WIN32)
     target_link_options(ctr_native PRIVATE -static)
 endif()
+if(NOT ANDROID AND NOT WIN32 AND NOT APPLE)
+    # Find the bundled libSDL3.so next to the executable in release packages.
+    set_target_properties(ctr_native PROPERTIES BUILD_RPATH "\$ORIGIN;${CMAKE_BINARY_DIR}/externals/SDL")
+endif()
 
 # ROM inbox: .chd -> raw .bin on the watch (libchdr, BSD-3-Clause). Built in a function so its
 # cache options do not leak into SDL or the game.

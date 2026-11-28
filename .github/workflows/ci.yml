@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux x86 (i686)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install 32-bit toolchain
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-multilib g++-multilib ninja-build \
+            libx11-dev:i386 libxext-dev:i386 libgl1-mesa-dev:i386 libasound2-dev:i386 \
+            libpulse-dev:i386 libudev-dev:i386 libdbus-1-dev:i386 libwayland-dev:i386 libxkbcommon-dev:i386
+      - name: Build and smoke test
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+      - name: Package
+        run: ./package-linux.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86
+          path: dist/*.tar.gz
+
+  windows:
+    name: Windows x86 (MinGW cross)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Install MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-i686 g++-mingw-w64-i686 ninja-build zip
+      - name: Build
+        run: |
+          cmake -S . -B build-win32 -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw-i686.cmake -DBUILD_TESTING=OFF
+          cmake --build build-win32
+      - name: Package
+        run: ./package-windows.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x86
+          path: dist/*.zip
+
+  android:
+    name: Android + Wear OS
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install NDK/CMake
+        run: sdkmanager --install "cmake;3.22.1" "ndk;27.0.12077973"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build debug APKs
+        working-directory: android
+        run: ./gradlew --no-daemon :wear:assembleDebug :companion:assembleDebug :app:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apks
+          path: android/*/build/outputs/apk/debug/*.apk

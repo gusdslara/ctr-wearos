@@ -8,8 +8,6 @@ android {
         applicationId "com.ctrnative.wear"
         minSdkVersion 23
         targetSdkVersion 34
-        versionCode 1
-        versionName "1.0.0-wear"
 
         ndk {
             abiFilters 'armeabi-v7a', 'x86'
@@ -60,3 +58,5 @@ dependencies {
     // Bluetooth ROM transfer from the companion phone app (Wear OS Data Layer).
     implementation 'com.google.android.gms:play-services-wearable:19.0.0'
 }
+
+apply from: rootProject.file('signing.gradle')

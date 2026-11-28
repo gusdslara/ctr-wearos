@@ -1,0 +1,56 @@
+// Shared release signing + versioning for :app, :wear and :companion.
+//
+// The release keystore never lives in this repository. Provide it in one of two ways:
+//   1. CTR_KEYSTORE_PROPERTIES=/path/to/release.properties  (storeFile, storePassword, keyAlias, keyPassword)
+//   2. CTR_KEYSTORE_FILE + CTR_KEYSTORE_PASSWORD + CTR_KEY_ALIAS + CTR_KEY_PASSWORD (CI secrets)
+// Without either, release builds are produced unsigned (app-release-unsigned.apk).
+//
+// :wear and :companion share the applicationId com.ctrnative.wear and MUST be signed with the
+// same key, otherwise the Wear OS Data Layer refuses to deliver messages between them.
+
+def versionFile = rootProject.file('../VERSION')
+def ctrVersion = versionFile.exists() ? versionFile.text.trim() : '0.0.0'
+
+// 0.1.0-beta.7.1 -> 0*10^7 + 1*10^5 + 0*10^3 + 7*10 + 1 = 100071; a final release (no -beta) gets 990.
+def ctrVersionCode = { String v ->
+    def m = (v =~ /^(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+)(?:\.(\d+))?)?/)
+    if (!m.find()) return 1
+    int major = m.group(1) as int, minor = m.group(2) as int, patch = m.group(3) as int
+    int pre = m.group(4) != null ? ((m.group(4) as int) * 10 + (m.group(5) != null ? (m.group(5) as int) : 0)) : 990
+    return major * 10000000 + minor * 100000 + patch * 1000 + pre
+}
+
+def signingProps = null
+def propsPath = System.getenv('CTR_KEYSTORE_PROPERTIES')
+if (propsPath && file(propsPath).exists()) {
+    def p = new Properties()
+    file(propsPath).withInputStream { p.load(it) }
+    signingProps = [storeFile: p.getProperty('storeFile'), storePassword: p.getProperty('storePassword'),
+                    keyAlias: p.getProperty('keyAlias'), keyPassword: p.getProperty('keyPassword')]
+} else if (System.getenv('CTR_KEYSTORE_FILE')) {
+    signingProps = [storeFile: System.getenv('CTR_KEYSTORE_FILE'), storePassword: System.getenv('CTR_KEYSTORE_PASSWORD'),
+                    keyAlias: System.getenv('CTR_KEY_ALIAS'), keyPassword: System.getenv('CTR_KEY_PASSWORD')]
+}
+
+android {
+    defaultConfig {
+        versionCode ctrVersionCode(ctrVersion)
+        versionName ctrVersion
+    }
+
+    if (signingProps != null) {
+        signingConfigs {
+            release {
+                storeFile file(signingProps.storeFile)
+                storePassword signingProps.storePassword
+                keyAlias signingProps.keyAlias
+                keyPassword signingProps.keyPassword
+            }
+        }
+        buildTypes {
+            release {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}

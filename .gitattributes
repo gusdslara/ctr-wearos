@@ -1,0 +1,8 @@
+# Normalise line endings: LF in the repo and working tree, CRLF only for Windows scripts.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.jar binary
+*.bin binary

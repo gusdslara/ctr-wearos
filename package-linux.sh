@@ -3,7 +3,7 @@
 
 set -euo pipefail
 
-VERSION="${1:-beta-7_1}"
+VERSION="${1:-$(tr -d '[:space:]' < VERSION)}"
 BUILD_DIR="${BUILD_DIR:-build}"
 DIST_DIR="${DIST_DIR:-dist}"
 PACKAGE_NAME="ctr-native-${VERSION}-linux-x86"
@@ -17,9 +17,11 @@ if [[ ! -x "${BINARY_PATH}" ]]; then
 fi
 
 rm -rf "${PACKAGE_DIR}"
-mkdir -p "${PACKAGE_DIR}"
+mkdir -p "${PACKAGE_DIR}/assets"
 
 cp "${BINARY_PATH}" "${PACKAGE_DIR}/"
+# SDL3 is built as a shared library; the executable has RPATH=$ORIGIN.
+cp -P "${BUILD_DIR}"/externals/SDL/libSDL3.so* "${PACKAGE_DIR}/"
 cp LICENSE "${PACKAGE_DIR}/"
 cp THIRD_PARTY_NOTICES.md "${PACKAGE_DIR}/"
 
