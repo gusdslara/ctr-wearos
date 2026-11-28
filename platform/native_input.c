@@ -750,7 +750,6 @@ internal void NativeInput_OpenKnownControllers(void)
 #include <SDL3/SDL_system.h>
 #if defined(__ANDROID__)
 #include <jni.h>
-#endif
 
 internal void NativeInput_AndroidVibrate(int device_id, float low, float high, int len)
 {
@@ -803,6 +802,17 @@ internal void NativeInput_AndroidPollHaptics(void)
     }
     (*env)->DeleteLocalRef(env, cls);
 }
+#else
+// Desktop builds: rumble goes through SDL gamepads only; there is no device vibrator.
+internal void NativeInput_AndroidVibrate(int device_id, float low, float high, int len)
+{
+    (void)device_id; (void)low; (void)high; (void)len;
+}
+
+internal void NativeInput_AndroidPollHaptics(void)
+{
+}
+#endif
 
 int Platform_InputInit(void)
 {

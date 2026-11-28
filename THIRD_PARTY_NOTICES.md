@@ -91,3 +91,18 @@ freely, subject to the following restrictions:
 2. Altered source versions must be plainly marked as such, and must not be
    misrepresented as being the original software.
 3. This notice may not be removed or altered from any source distribution.
+
+## libchdr
+
+Path: `externals/libchdr` (git submodule)
+
+Source: <https://github.com/rtissera/libchdr>
+
+Used only by the Wear OS app to convert `.chd` disc images to raw `.bin` on the
+watch. It bundles zlib, LZMA, zstd and FLAC decoders under their own licenses
+(see `externals/libchdr/deps/`).
+
+License: BSD-3-Clause
+
+Copyright Romain Tisserand and contributors. The full license text is in
+`externals/libchdr/LICENSE.txt`.

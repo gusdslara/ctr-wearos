@@ -1,0 +1,140 @@
+name: Release
+
+# Push a tag like v0.1.0-beta.7.1 to build every platform and attach the files to the GitHub Release.
+# Android APKs are only built and attached here when the signing secrets exist
+# (CTR_KEYSTORE_BASE64, CTR_KEYSTORE_PASSWORD, CTR_KEY_ALIAS, CTR_KEY_PASSWORD); otherwise the
+# release-signed APKs are built locally and uploaded by the maintainer.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to (re)build and attach
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+          submodules: recursive
+      - name: Install 32-bit toolchain
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-multilib g++-multilib ninja-build \
+            libx11-dev:i386 libxext-dev:i386 libgl1-mesa-dev:i386 libasound2-dev:i386 \
+            libudev-dev:i386 libdbus-1-dev:i386 libxkbcommon-dev:i386 \
+            libxcursor-dev:i386 libxi-dev:i386 libxrandr-dev:i386 libxfixes-dev:i386 libxinerama-dev:i386 libxss-dev:i386
+      - run: |
+          export PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-linux-i686.cmake
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+          ./package-linux.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: linux-x86
+          path: dist/*.tar.gz
+
+  windows:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+          submodules: recursive
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-i686 g++-mingw-w64-i686 ninja-build zip
+      - run: |
+          cmake -S . -B build-win32 -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw-i686.cmake -DBUILD_TESTING=OFF
+          cmake --build build-win32
+          ./package-windows.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows-x86
+          path: dist/*.zip
+
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check signing secrets
+        id: keys
+        env:
+          KS: ${{ secrets.CTR_KEYSTORE_BASE64 }}
+        run: echo "present=$([ -n "$KS" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v5
+        if: steps.keys.outputs.present == 'true'
+        with:
+          ref: ${{ env.TAG }}
+          submodules: recursive
+      - uses: actions/setup-java@v5
+        if: steps.keys.outputs.present == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - if: steps.keys.outputs.present == 'true'
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;27.0.12077973" > /dev/null
+      - name: Build release-signed APKs
+        if: steps.keys.outputs.present == 'true'
+        working-directory: android
+        env:
+          KS: ${{ secrets.CTR_KEYSTORE_BASE64 }}
+          CTR_KEYSTORE_PASSWORD: ${{ secrets.CTR_KEYSTORE_PASSWORD }}
+          CTR_KEY_ALIAS: ${{ secrets.CTR_KEY_ALIAS }}
+          CTR_KEY_PASSWORD: ${{ secrets.CTR_KEY_PASSWORD }}
+        run: |
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export CTR_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          ./gradlew --no-daemon :wear:assembleRelease :companion:assembleRelease :app:assembleRelease
+          V="$(tr -d '[:space:]' < ../VERSION)"
+          mkdir -p ../dist
+          cp wear/build/outputs/apk/release/wear-release.apk ../dist/ctr-wearos-${V}-watch.apk
+          cp companion/build/outputs/apk/release/companion-release.apk ../dist/ctr-wearos-${V}-phone-companion.apk
+          cp app/build/outputs/apk/release/app-release.apk ../dist/ctr-native-${V}-android-phone.apk
+          rm -f "$RUNNER_TEMP/release.jks"
+      - uses: actions/upload-artifact@v5
+        if: steps.keys.outputs.present == 'true'
+        with:
+          name: android
+          path: dist/*.apk
+
+  publish:
+    needs: [linux, windows, android]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/download-artifact@v5
+        with:
+          path: out
+          merge-multiple: true
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          NOTES="docs/release-notes/${TAG}.md"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            PRE=""; [[ "$TAG" == *-* ]] && PRE="--prerelease"
+            if [[ -f "$NOTES" ]]; then gh release create "$TAG" $PRE --title "$TAG" --notes-file "$NOTES"
+            else gh release create "$TAG" $PRE --title "$TAG" --generate-notes; fi
+          fi
+          gh release upload "$TAG" out/* --clobber
+          # Recompute SHA256SUMS over every binary on the release (CI + locally uploaded APKs).
+          mkdir -p all && cd all
+          gh release download "$TAG" --pattern '*.apk' --pattern '*.zip' --pattern '*.tar.gz' --clobber || true
+          sha256sum -- * | sort -k2 > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$TAG" SHA256SUMS --clobber

@@ -1,73 +1,142 @@
-# Crash Team Racing (CTR) - Wear OS & Android Port
+# CTR Native for Wear OS
 
-A native C/C++ port of **Crash Team Racing** (PS1, 1999) based on the [CTR-ModSDK](https://github.com/CTR-tools/CTR-ModSDK) decompilation, featuring a dedicated native engine and custom touch/gyroscope input stack built specifically for **Wear OS smartwatches** (Samsung Galaxy Watch 4/5/6/7/Ultra, Google Pixel Watch 1/2/3, Xiaomi Watch 2, etc.) and Android devices.
+[![Latest release](https://img.shields.io/github/v/release/gusdslara/ctr-wearos?include_prereleases&label=download&sort=semver)](https://github.com/gusdslara/ctr-wearos/releases/latest)
+[![CI](https://github.com/gusdslara/ctr-wearos/actions/workflows/ci.yml/badge.svg)](https://github.com/gusdslara/ctr-wearos/actions/workflows/ci.yml)
+[![License: GPL-3.0](https://img.shields.io/github/license/gusdslara/ctr-wearos)](LICENSE)
+![Platforms](https://img.shields.io/badge/platforms-Wear%20OS%20%7C%20Android%20%7C%20Windows%20%7C%20Linux-informational)
+
+A native C port of **Crash Team Racing** (PS1, 1999) that runs on **Wear OS smartwatches**, built on the
+[CTR-ModSDK](https://github.com/CTR-tools/CTR-ModSDK) decompilation and the
+[CTR Native](https://github.com/CTR-tools/ctr-native) engine, with an input stack designed for a round
+watch screen: tilt-to-steer gyroscope driving and bezel-mapped touch buttons. The same code also builds for
+Android phones, Windows and Linux.
+
+> **You need your own legally obtained copy of the game.** No build contains game data. See
+> [Legal](#legal).
 
 <p align="center">
-  <img src="watch_ctr_gyro_demo.png" alt="Crash Team Racing on Wear OS - Gyroscope Steering and Smart Touch Overlay" width="800">
+  <img src="watch_ctr_gyro_demo.png" alt="Crash Team Racing running on a Wear OS watch with gyroscope steering and the circular touch overlay" width="800">
 </p>
 
----
+## Download
 
-## ⌚ What We Ported & Built for Wear OS
+Grab the files from the [latest release](https://github.com/gusdslara/ctr-wearos/releases/latest):
 
-We brought the complete 1999 PS1 classic to modern circular smartwatches running at full **60 FPS** using SDL3, native OpenGL ES 3.0, and 32-bit ARM execution:
+| File | Device |
+| :--- | :--- |
+| `ctr-wearos-<version>-watch.apk` | Wear OS watch (Wear OS 2+, 32-bit ARM or x86) |
+| `ctr-wearos-<version>-phone-companion.apk` | Optional phone app that sends your disc image to the watch over Bluetooth |
+| `ctr-native-<version>-android-phone.apk` | Play on an Android phone or tablet |
+| `ctr-native-<version>-windows-x86.zip` | Windows 10/11 (32-bit build, runs on 64-bit Windows) |
+| `ctr-native-<version>-linux-x86.tar.gz` | Linux x86_64 with 32-bit (i386) libraries |
+| `SHA256SUMS` | Checksums: `sha256sum -c SHA256SUMS --ignore-missing` |
 
-- **🏎️ Gyroscope Steering (Tilt to Turn)**: Rotate your wrist naturally like a steering wheel to steer your kart left and right. It delivers ultra-responsive analog steering without blocking the small circular watch screen with on-screen joysticks.
-- **🎮 Ergonomic Circular Touch Controls**: All essential PlayStation buttons are mapped directly along the watch's circular bezel with distinct color coding:
-  - **`✕` (Bottom)**: Accelerate (Gas)
-  - **`□` (Left)**: Brake & Reverse
-  - **`○` (Right)**: Fire Weapon / Item
-  - **`△` (Top)**: Switch Camera View
-  - **`L1` / `R1` (Upper Shoulders)**: Hop & Power Slide (Drift Turbo Boost)
-  - **`D-Pad` (`^`, `v`, `<`, `>`)**: Clean chevron arrows for menus and track select
-  - **`START` (Center Banner)**: High-contrast center button to Pause / Resume
-- **🛡️ Touch Guarding**: Touching buttons on the screen never interferes with or resets the gyroscope steering angle.
-- **📳 Haptic Feedback**: Subtle vibration pulses on power slides, item activation, and pause.
-- **📸 Built-in Print / Showcase Mode**: A developer toggle (`SHOW_CONTROLS_FOR_PRINT`) applies a high-contrast dark vignette and keeps all controls visible for clean promotional screenshots.
+**macOS and iOS are not available.** The engine runs the decompiled PS1 code with 32-bit pointers, and
+current macOS and iOS only run 64-bit code, so there is no build for them.
 
----
+## Install on a watch
 
-## 🚀 How to Build & Install for Wear OS
+1. Enable **Developer options → ADB debugging → Debug over Wi-Fi** on the watch.
+2. Install the APK from a computer:
+   ```bash
+   adb connect <WATCH_IP>:<PORT>
+   adb install ctr-wearos-<version>-watch.apk
+   ```
+   Or use a phone app that installs APKs on a watch (for example *Wear Installer* or *Bugjaeger*).
+3. Optionally install `ctr-wearos-<version>-phone-companion.apk` on the paired phone.
 
-### 1. Build the Wear OS APK
-```bash
-cd android
-./gradlew :wear:assembleDebug
-```
-Output APK:
-`android/wear/build/outputs/apk/debug/wear-debug.apk`
+If you installed an older build of this app (signed with a debug key), uninstall it once first:
+`adb uninstall com.ctrnative.wear`. Releases are now signed with a permanent release key, so later updates
+install over the top.
 
-### 2. Install on your Smartwatch via ADB Wi-Fi
-```bash
-adb connect <WATCH_IP>:<PORT>
-adb install -r android/wear/build/outputs/apk/debug/wear-debug.apk
-```
+### Send your disc image to the watch
 
-### 3. Game Disc Setup
-CTR needs your own Crash Team Racing (USA) disc image. Open the app on the watch: it shows the transfer screen. Accepted: `.bin` + `.cue` (send both together), `.chd` (converted on the watch) or a raw-sector `.iso`/`.img`. Plain 2048-byte `.iso` files are refused (they lack the XA audio sectors). No internet needed:
+Open the app on the watch. On first launch it shows the transfer screen. It accepts `.bin` + `.cue`
+(send both together), `.chd` (converted on the watch), or a raw-sector `.iso`/`.img`. Plain 2048-byte `.iso`
+files are refused because they lack the XA audio sectors. No internet connection is needed.
 
 | Route | How | Speed |
 | :--- | :--- | :--- |
-| **Wi-Fi** | Phone/PC on the same Wi-Fi as the watch (the router needs no internet): scan the QR or type the address, pick the files. | Fastest — use this for a full CD image |
-| **Watch network** | No router: long-press the QR (or tap when there is no Wi-Fi). Scan QR 1 to join the watch's own network, tap, scan QR 2. Not every watch supports it. | Fast |
-| **Bluetooth** | Companion phone app (`android/companion`, same package and signing key as the watch app). Switches to Wi-Fi by itself when it can reach the watch. | Slow for a CD image (can take an hour); fine as a last resort |
+| **Wi-Fi** | Phone or PC on the same Wi-Fi as the watch (the router does not need internet): scan the QR code or type the address, then pick the files. | Fastest; use this for a full CD image |
+| **Watch network** | No router: long-press the QR code (or tap it when there is no Wi-Fi). Scan QR 1 to join the watch's own network, tap, scan QR 2. Not every watch supports this. | Fast |
+| **Bluetooth** | Phone companion app. It switches to Wi-Fi on its own when it can reach the watch. | Slow for a CD image (can take an hour); last resort |
 
-The disc is checked (raw MODE2 sectors, boot file `SCUS_944.26`) and saved as `ctr-u.bin`. You can also `adb push` it to `/sdcard/Android/data/com.ctrnative.wear/files/assets/ctr-u.bin`. **No build ever contains game data.**
-
----
-
-## 📱 Building for Android Phones / Tablets
+The disc is checked (raw MODE2 sectors, boot file `SCUS_944.26`) and saved as `ctr-u.bin`. You can also push
+it directly:
 
 ```bash
-cd android
-./gradlew :app:assembleDebug
+adb push ctr-u.bin /sdcard/Android/data/com.ctrnative.wear/files/assets/ctr-u.bin
 ```
-Output APK: `android/app/build/outputs/apk/debug/app-debug.apk`
 
----
+## Watch controls
 
-## 📜 Credits & Acknowledgments
+- **Gyroscope steering**: rotate your wrist like a steering wheel. No on-screen joystick covers the small screen.
+- **Bezel buttons**: `✕` bottom (accelerate), `□` left (brake/reverse), `○` right (use item),
+  `△` top (camera), `L1`/`R1` upper corners (hop and power slide), D-pad chevrons for menus, and a
+  centre `START` banner to pause.
+- **Touch guarding**: pressing buttons never resets the steering angle.
+- **Haptics**: short vibrations on power slides, items and pause.
 
-- Original game by **Naughty Dog** and **Sony Computer Entertainment** (1999).
-- Reverse engineering and decompilation by the [CTR-ModSDK](https://github.com/CTR-tools/CTR-ModSDK) project.
-- Powered by [SDL3](https://github.com/libsdl-org/SDL).
+## Desktop (Windows / Linux)
+
+Unpack the archive, create `assets/` next to the executable, and put your raw single-track BIN dump there as
+`assets/ctr-u.bin` (NTSC-U, MODE2/2352). Then run `ctr_native.exe` or `./ctr_native`. The Linux build needs
+the 32-bit runtime libraries (on Debian/Ubuntu: `sudo dpkg --add-architecture i386` and install
+`libc6:i386 libgl1:i386 libasound2:i386 libx11-6:i386`). The `README.txt` inside each archive has the details.
+
+## Build from source
+
+```bash
+git clone --recursive https://github.com/gusdslara/ctr-wearos.git
+cd ctr-wearos
+```
+
+| Target | Command | Output |
+| :--- | :--- | :--- |
+| Wear OS | `cd android && ./gradlew :wear:assembleDebug` | `android/wear/build/outputs/apk/debug/` |
+| Phone companion | `cd android && ./gradlew :companion:assembleDebug` | `android/companion/build/outputs/apk/debug/` |
+| Android phone | `cd android && ./gradlew :app:assembleDebug` | `android/app/build/outputs/apk/debug/` |
+| Linux (i686) | `./build.sh && ./package-linux.sh` | `dist/*.tar.gz` |
+| Windows (cross, from Linux) | `cmake -S . -B build-win32 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw-i686.cmake -DCMAKE_BUILD_TYPE=Release && cmake --build build-win32 && ./package-windows.sh` | `dist/*.zip` |
+| Windows (native) | `build.bat` (MSYS2 MinGW32) or `build-msvc.bat` (Visual Studio x86) | `build*/` |
+
+Android needs JDK 17 or 21, the Android SDK, NDK 27 and CMake 3.22.1. Linux needs `gcc-multilib` and the
+32-bit X11/GL/ALSA development packages.
+
+**Release signing.** `assembleRelease` signs the APKs when `CTR_KEYSTORE_PROPERTIES` points to a properties
+file (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or when `CTR_KEYSTORE_FILE`,
+`CTR_KEYSTORE_PASSWORD`, `CTR_KEY_ALIAS` and `CTR_KEY_PASSWORD` are set; otherwise it produces unsigned APKs.
+The watch app and the phone companion share the package name `com.ctrnative.wear` and must be signed with the
+same key, or the Wear OS Data Layer will not connect them.
+
+**Releases.** Pushing a `v*` tag runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which
+builds the desktop packages, attaches them to the GitHub Release and regenerates `SHA256SUMS`. Run
+`./pre-release-audit.sh <previous-tag>` before tagging.
+
+More: [Android notes](README_ANDROID.md), [memory model](docs/MEMORY_MODEL.md),
+[data sections](docs/DATA_SECTIONS.md), [overlays](docs/OVERLAYS.md), [replays](docs/REPLAYS.md).
+
+## Credits
+
+- **Naughty Dog** and **Sony Computer Entertainment** for the original game (1999).
+- The [CTR-ModSDK](https://github.com/CTR-tools/CTR-ModSDK) team (CTR-tools) for the decompilation that this
+  port is built on.
+- [CTR Native](https://github.com/CTR-tools/ctr-native) (CTR-tools) for the native PC engine, and
+  [Simon358/ctr-native-android](https://github.com/Simon358/ctr-native-android) for the Android port this
+  fork started from.
+- [SDL3](https://github.com/libsdl-org/SDL) (zlib), [PsyCross](https://github.com/OpenDriver2/PsyCross) (MIT),
+  [PSn00bSDK](https://github.com/Lameguy64/PSn00bSDK) headers (MPL-2.0) and
+  [libchdr](https://github.com/rtissera/libchdr) (BSD-3-Clause). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- Wear OS port, watch input stack and disc transfer: [gusdslara](https://github.com/gusdslara).
+
+## Legal
+
+This is an unofficial fan project. It is **not affiliated with, endorsed by or sponsored by** Sony Interactive
+Entertainment, Activision or Naughty Dog. *Crash Team Racing*, *Crash Bandicoot* and *PlayStation* are
+trademarks of their respective owners.
+
+The binaries contain code compiled from a community decompilation of the game's executable, but **no game
+assets**: no disc image, textures, models, audio or video. To play you need your own legally obtained copy of
+Crash Team Racing (NTSC-U) and a disc image you made from it. Do not ask for, or share, game files here.
+
+The source code is released under the [GNU GPL v3](LICENSE); third-party components keep their own licenses.

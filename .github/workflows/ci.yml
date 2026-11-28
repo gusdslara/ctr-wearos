@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux x86 (i686)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - name: Install 32-bit toolchain
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-multilib g++-multilib ninja-build \
+            libx11-dev:i386 libxext-dev:i386 libgl1-mesa-dev:i386 libasound2-dev:i386 \
+            libudev-dev:i386 libdbus-1-dev:i386 libxkbcommon-dev:i386 \
+            libxcursor-dev:i386 libxi-dev:i386 libxrandr-dev:i386 libxfixes-dev:i386 libxinerama-dev:i386 libxss-dev:i386
+      - name: Build and smoke test
+        run: |
+          export PKG_CONFIG_LIBDIR=/usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=ON \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-linux-i686.cmake
+          cmake --build build
+          ctest --test-dir build --output-on-failure
+      - name: Package
+        run: ./package-linux.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: linux-x86
+          path: dist/*.tar.gz
+
+  windows:
+    name: Windows x86 (MinGW cross)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - name: Install MinGW-w64
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-mingw-w64-i686 g++-mingw-w64-i686 ninja-build zip
+      - name: Build
+        run: |
+          cmake -S . -B build-win32 -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw-i686.cmake -DBUILD_TESTING=OFF
+          cmake --build build-win32
+      - name: Package
+        run: ./package-windows.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: windows-x86
+          path: dist/*.zip
+
+  android:
+    name: Android + Wear OS
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install NDK/CMake
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;27.0.12077973" > /dev/null
+      - name: Verify our Gradle wrapper (the vendored SDL android-project has its own)
+        run: |
+          echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  android/gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: false
+      - name: Build debug APKs
+        working-directory: android
+        run: ./gradlew --no-daemon :wear:assembleDebug :companion:assembleDebug :app:assembleDebug
+      - uses: actions/upload-artifact@v5
+        with:
+          name: android-debug-apks
+          path: android/*/build/outputs/apk/debug/*.apk
