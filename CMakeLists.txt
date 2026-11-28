@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 project(CTR-Native C CXX)
 include(CheckCCompilerFlag)
 
-set(CTR_NATIVE_VERSION "0.1.0-beta.7.1")
+set(CTR_NATIVE_VERSION "0.1.0-beta.7.2")
 
 if(NOT ANDROID)
     if(NOT CMAKE_C_COMPILER_TARGET MATCHES "i.86" AND NOT CMAKE_SYSTEM_PROCESSOR MATCHES "i.86")
