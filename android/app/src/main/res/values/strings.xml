@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="setup_title">CTR Native</string>
-    <string name="setup_instructions">Select your NTSC-U raw BIN disc image. It will be copied into CTR Native\'s app storage; the original file is not changed.</string>
+    <string name="setup_instructions">Select your own Crash Team Racing NTSC-U disc image: a raw .bin, a .chd, or a .cue together with its .bin (select both). It is checked and copied (or converted) into CTR Native\'s app storage; the original file is not changed. No game data is included in this app.</string>
     <string name="setup_no_disc">No disc image has been imported.</string>
     <string name="setup_invalid_disc">The imported disc image is not a supported raw NTSC-U image.</string>
+    <string name="setup_converting_disc">Converting CHD: %1$d%%</string>
+    <string name="error_not_ps1">This is not a raw PlayStation disc image (MODE2/2352 sectors).</string>
+    <string name="error_cooked_iso">This is a 2048-byte ISO. It lacks the XA audio/video sectors the game streams. Use a raw .bin (+ .cue) or a .chd.</string>
+    <string name="error_wrong_game">This disc is not Crash Team Racing NTSC-U (boot file %1$s, expected SCUS_944.26).</string>
+    <string name="error_cue_alone">The .cue only names the track file. Select the .cue together with its .bin, or just the .bin.</string>
+    <string name="error_chd_unsupported">CHD conversion is not available on this device. Use a raw .bin instead.</string>
+    <string name="error_chd_cooked">This CHD was made from a 2048-byte ISO and has no raw sectors. Use a raw .bin or a CHD made from a .cue/.bin.</string>
+    <string name="error_chd_failed">The CHD file could not be converted (error %1$d).</string>
+    <string name="error_storage">Not enough free space or the app storage could not be written.</string>
     <string name="setup_select_disc">Select disc image</string>
     <string name="setup_replace_disc">Replace disc image</string>
     <string name="setup_importing_disc">Importing disc image&#8230;</string>

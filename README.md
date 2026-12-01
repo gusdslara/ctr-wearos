@@ -77,6 +77,13 @@ adb push ctr-u.bin /sdcard/Android/data/com.ctrnative.wear/files/assets/ctr-u.bi
 - **Touch guarding**: pressing buttons never resets the steering angle.
 - **Haptics**: short vibrations on power slides, items and pause.
 
+## Android phone
+
+Install `ctr-native-<version>-android-phone.apk` and open it. On first launch it asks for your disc image with
+the system file picker: a raw `.bin`, a `.chd` (converted on the phone) or a `.cue` together with its `.bin`
+(select both). It is checked (boot file `SCUS_944.26`) and kept only as `ctr-u.bin` in the app's storage; temporary
+copies are deleted and no storage permission is needed. See [Android notes](README_ANDROID.md).
+
 ## Desktop (Windows / Linux)
 
 Unpack the archive and run `ctr_native.exe` or `./ctr_native`. On first run, if no disc image is found, the game
