@@ -98,8 +98,8 @@ Path: `externals/libchdr` (git submodule)
 
 Source: <https://github.com/rtissera/libchdr>
 
-Used only by the Wear OS app to convert `.chd` disc images to raw `.bin` on the
-watch. It bundles zlib, LZMA, zstd and FLAC decoders under their own licenses
+Used to convert the player's own `.chd` disc image to a raw `.bin` on the device:
+on the Wear OS watch, on the Android phone app and in the desktop first-run importer. It bundles zlib, LZMA, zstd and FLAC decoders under their own licenses
 (see `externals/libchdr/deps/`).
 
 License: BSD-3-Clause

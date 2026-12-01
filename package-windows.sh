@@ -34,9 +34,16 @@ CTR Native ${VERSION} - Windows x86 (32-bit, runs on 64-bit Windows)
 Game data is NOT included. You need your own legally obtained
 Crash Team Racing (NTSC-U, SCUS-94426) disc image.
 
-1. Dump your disc as a raw single-track BIN (MODE2/2352).
-2. Put it at:  assets\\ctr-u.bin   (next to ctr_native.exe)
-3. Run ctr_native.exe
+1. Run ctr_native.exe
+2. On first run it asks for your disc image in a file dialog. Pick a raw
+   .bin (MODE2/2352), a .cue (its .bin must sit next to it), a .chd, or a
+   raw-sector .iso/.img. It is checked (boot file SCUS_944.26), then copied
+   or converted to assets\\ctr-u.bin next to ctr_native.exe (or, when that
+   folder is read-only, to %APPDATA%\\gusdslara\\ctr-native\\assets).
+   Your original file is not changed.
+
+Or place a raw single-track BIN (MODE2/2352) yourself at
+assets\\ctr-u.bin (next to ctr_native.exe) before running.
 
 A cooked 2048-byte ISO does not work (it lacks the XA audio/video sectors).
 TXT

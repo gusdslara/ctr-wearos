@@ -79,8 +79,14 @@ adb push ctr-u.bin /sdcard/Android/data/com.ctrnative.wear/files/assets/ctr-u.bi
 
 ## Desktop (Windows / Linux)
 
-Unpack the archive, create `assets/` next to the executable, and put your raw single-track BIN dump there as
-`assets/ctr-u.bin` (NTSC-U, MODE2/2352). Then run `ctr_native.exe` or `./ctr_native`. The Linux build needs
+Unpack the archive and run `ctr_native.exe` or `./ctr_native`. On first run, if no disc image is found, the game
+asks for yours in a file dialog: a raw `.bin` (MODE2/2352), a `.cue` (its `.bin` next to it), a `.chd`, or a
+raw-sector `.iso`/`.img`. Plain 2048-byte `.iso` files are refused because they lack the XA audio sectors. The disc is
+checked (boot file `SCUS_944.26`) and copied or converted to `assets/ctr-u.bin` next to the executable (or, if that
+folder is read-only, to the per-user data folder: `~/.local/share/gusdslara/ctr-native/assets/` on Linux,
+`%APPDATA%\gusdslara\ctr-native\assets\` on Windows). The game streams from that copy, so it stays; your original
+file is not touched and the temporary `ctr-u.bin.importing` is removed. You can also put the raw BIN there yourself
+as `assets/ctr-u.bin` before the first run. On Linux the dialog needs `xdg-desktop-portal` or `zenity`. The Linux build needs
 the 32-bit runtime libraries (on Debian/Ubuntu: `sudo dpkg --add-architecture i386` and install
 `libc6:i386 libgl1:i386 libasound2:i386 libx11-6:i386`). The `README.txt` inside each archive has the details.
 

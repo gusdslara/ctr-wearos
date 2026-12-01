@@ -29,17 +29,27 @@ cp THIRD_PARTY_NOTICES.md "${PACKAGE_DIR}/"
 cat >"${PACKAGE_DIR}/README.txt" <<EOF
 CTR Native Linux x86 ${VERSION} build
 
-Game assets are not included.
+Game data is NOT included. You need your own legally obtained
+Crash Team Racing (NTSC-U, SCUS-94426) disc image.
 
-Simple setup:
-- Put your own NTSC-U retail CTR disc image at:
-
-assets/
-  ctr-u.bin
-
+Setup:
 - Run:
 
 ./ctr_native
+
+- On first run, if no disc image is found, the game asks for it in a file
+  dialog. Pick a raw .bin (MODE2/2352), a .cue (its .bin must sit next to it),
+  a .chd, or a raw-sector .iso/.img. The file is checked (boot file
+  SCUS_944.26), then copied or converted to assets/ctr-u.bin next to the
+  executable (or, when that folder is read-only, to
+  ~/.local/share/gusdslara/ctr-native/assets/ctr-u.bin). Your original file
+  is not changed; the copy is what the game streams from.
+  The file dialog needs xdg-desktop-portal or zenity.
+
+- Or place the image yourself before running:
+
+assets/
+  ctr-u.bin
 
 The disc image must be the common single-track raw PSX BIN layout:
 MODE2/2352 sectors, with the data track starting at byte 0.

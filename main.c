@@ -42,6 +42,7 @@
 
 #include "platform/native_disc_image.c"
 #include "platform/native_assets.c"
+#include "platform/native_disc_import.c"
 #include "platform/native_audio.c"
 #include "platform/native_memory.c"
 #include "platform/native_checkpoint.c"
@@ -177,6 +178,14 @@ int main(int argc, char *argv[])
 		Platform_LogError("[CTR Native] Failed to initialize asset paths.\n");
 		return NativeConsole_Return(1);
 	}
+
+#if !defined(__ANDROID__)
+	/* Sem disco: abre o seletor de arquivo e importa o disco do próprio jogador (bring your own ROM). */
+	if (!NativeDiscImport_EnsureDisc())
+	{
+		Platform_Log("[CTR Native] No disc image imported.\n");
+	}
+#endif
 
 	Platform_Log("[CTR Native] Version: %s (%s)\n", CTR_NATIVE_VERSION, CTR_NATIVE_BUILD_ID);
 	Platform_Log("[CTR Native] Built with: " CC "\n");

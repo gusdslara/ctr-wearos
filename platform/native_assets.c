@@ -611,6 +611,24 @@ int NativeAssets_Init(const char *executableBasePath)
 		}
 	}
 
+#if !defined(__ANDROID__)
+	// Per-user data folder: where the first-run importer puts ctr-u.bin when the folder next
+	// to the executable is read-only (see native_disc_import.c).
+	{
+		char *prefBase = SDL_GetPrefPath("gusdslara", "ctr-native");
+		if (prefBase != NULL)
+		{
+			char prefCopy[NATIVE_ASSETS_PATH_MAX];
+			SDL_strlcpy(prefCopy, prefBase, sizeof(prefCopy));
+			SDL_free(prefBase);
+			if (NativeAssets_BaseHasRequiredFile(NativeStr8_FromCString(prefCopy)))
+			{
+				return NativeAssets_SetBaseDir(NativeStr8_FromCString(prefCopy));
+			}
+		}
+	}
+#endif
+
 	return NativeAssets_SetBaseDir(exeDir);
 }
 
