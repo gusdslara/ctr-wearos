@@ -53,6 +53,8 @@ android {
 }
 
 dependencies {
+    // Atualização automática e avisos (apps.gustavolara.pro)
+    implementation project(':gl-updater')
     implementation 'androidx.core:core:1.9.0'
     implementation 'com.google.zxing:core:3.5.3'
     // Bluetooth ROM transfer from the companion phone app (Wear OS Data Layer).

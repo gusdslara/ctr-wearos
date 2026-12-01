@@ -59,6 +59,8 @@
             </intent-filter>
         </activity>
 
+        <!-- Atualização automática e avisos (gl-updater, apps.gustavolara.pro) -->
+        <meta-data android:name="pro.gustavolara.apps.APP_ID" android:value="ctr-wearos-wear" />
     </application>
 
 </manifest>

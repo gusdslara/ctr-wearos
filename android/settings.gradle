@@ -16,3 +16,5 @@ dependencyResolutionManagement {
 
 rootProject.name = 'CTRNative'
 include ':app', ':wear', ':companion'
+// Atualização automática (cópia de apps-hub/android/gl-updater)
+include ':gl-updater'

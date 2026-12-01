@@ -109,6 +109,12 @@ file (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or when `CTR_KEYS
 The watch app and the phone companion share the package name `com.ctrnative.wear` and must be signed with the
 same key, or the Wear OS Data Layer will not connect them.
 
+**Auto-update.** Each APK carries the `gl-updater` module (`android/gl-updater`, a copy of `apps-hub/android/gl-updater`),
+which checks `apps.gustavolara.pro` on launch and hourly and installs newer release builds. Publish a signed release with
+`../apps-hub/publish.py android ctr-wearos-wear <watch.apk> --channel wearos`,
+`../apps-hub/publish.py android ctr-wearos-companion <companion.apk> --channel android` and
+`../apps-hub/publish.py android ctr-wearos <phone.apk> --channel android`.
+
 **Releases.** Pushing a `v*` tag runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which
 builds the desktop packages, attaches them to the GitHub Release and regenerates `SHA256SUMS`. Run
 `./pre-release-audit.sh <previous-tag>` before tagging.

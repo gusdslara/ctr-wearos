@@ -21,6 +21,9 @@
 #define ExitCriticalSection()
 
 #include "platform/native_assets.h"
+#if !defined(__ANDROID__)
+#include "platform/gl_updater.h"
+#endif
 #include "platform/native_log.h"
 #include "platform/native_memory.h"
 #include "platform/native_perf.h"
@@ -149,6 +152,13 @@ int main(int argc, char *argv[])
 	}
 
 	Platform_Log("[CTR Native] Starting...\n");
+#if !defined(__ANDROID__)
+	/* Atualização automática (Windows/Linux); builds -dev nunca se atualizam sozinhos */
+	if (strstr(CTR_NATIVE_VERSION, "-dev") == NULL)
+	{
+		gl_updater_start("ctr-wearos", CTR_NATIVE_VERSION);
+	}
+#endif
 
 	const char *sdlBasePath;
 #if defined(__ANDROID__)
