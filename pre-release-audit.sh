@@ -129,5 +129,13 @@ else
     echo "WARN: rg not found; skipped risky-pattern scans."
 fi
 
+if compgen -G "dist/*.apk" >/dev/null || compgen -G "dist/*.zip" >/dev/null || compgen -G "dist/*.tar.gz" >/dev/null; then
+    echo
+    echo "== No game data in dist/ =="
+    shopt -s nullglob
+    scripts/check-no-game-data.sh dist/*.apk dist/*.zip dist/*.tar.gz
+    shopt -u nullglob
+fi
+
 echo
 echo "Release audit completed. Risk-scan matches are audit prompts, not automatic proof."

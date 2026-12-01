@@ -120,6 +120,13 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      - name: Gate - no game data in the packages
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(out/*.apk out/*.zip out/*.tar.gz)
+          if [[ ${#files[@]} -eq 0 ]]; then echo "no packages to check" >&2; exit 1; fi
+          bash scripts/check-no-game-data.sh "${files[@]}"
       - name: Create or update the release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -135,6 +142,10 @@ jobs:
           # Recompute SHA256SUMS over every binary on the release (CI + locally uploaded APKs).
           mkdir -p all && cd all
           gh release download "$TAG" --pattern '*.apk' --pattern '*.zip' --pattern '*.tar.gz' --clobber || true
+          # Locally uploaded APKs go through the same gate before they get a checksum.
+          shopt -s nullglob
+          pkgs=(*.apk *.zip *.tar.gz)
+          if [[ ${#pkgs[@]} -gt 0 ]]; then bash ../scripts/check-no-game-data.sh "${pkgs[@]}"; fi
           sha256sum -- * | sort -k2 > SHA256SUMS
           cat SHA256SUMS
           gh release upload "$TAG" SHA256SUMS --clobber

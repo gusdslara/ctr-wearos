@@ -119,6 +119,12 @@ which checks `apps.gustavolara.pro` on launch and hourly and installs newer rele
 builds the desktop packages, attaches them to the GitHub Release and regenerates `SHA256SUMS`. Run
 `./pre-release-audit.sh <previous-tag>` before tagging.
 
+**No game data gate.** No release file may contain game data. The workflow runs
+[`scripts/check-no-game-data.sh`](scripts/check-no-game-data.sh) on every package before uploading it and fails on
+any `.bin/.cue/.chd/.iso/.img/.BIG/.XA/.STR/.HWL` entry or `SCUS_*` file (the only exception is the Kotlin
+`DebugProbesKt.bin` at the root of an APK). Run it on the APKs you sign locally before uploading them:
+`scripts/check-no-game-data.sh dist/*.apk dist/*.zip dist/*.tar.gz` (`pre-release-audit.sh` also runs it on `dist/`).
+
 More: [Android notes](README_ANDROID.md), [memory model](docs/MEMORY_MODEL.md),
 [data sections](docs/DATA_SECTIONS.md), [overlays](docs/OVERLAYS.md), [replays](docs/REPLAYS.md).
 
