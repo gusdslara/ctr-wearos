@@ -108,14 +108,6 @@ public class WearCTRActivity extends SDLActivity implements SensorEventListener 
     // Orientação: sempre no modo pulso erguido (orientação padrão)
     private static final int wheelOrientation = 0;
 
-    public static void pickFile() {
-        // No-op on Wear OS (handled by RomInbox)
-    }
-
-    public static boolean isPickerActive() {
-        return false;
-    }
-
     public static String getStoredAssetPath() {
         try {
             android.app.Activity activity = (android.app.Activity) SDLActivity.getContext();

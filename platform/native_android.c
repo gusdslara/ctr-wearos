@@ -4,30 +4,9 @@
 #include <jni.h>
 #include "platform/native_log.h"
 
-void Platform_Android_PickFile(void) {
-    JNIEnv* env = (JNIEnv*)SDL_GetAndroidJNIEnv();
-    if (!env) return;
-    jobject activity = (jobject)SDL_GetAndroidActivity();
-    if (!activity) return;
-    jclass clazz = (*env)->GetObjectClass(env, activity);
-    if (!clazz) return;
-    jmethodID methodId = (*env)->GetStaticMethodID(env, clazz, "pickFile", "()V");
-    if ((*env)->ExceptionCheck(env)) {
-        (*env)->ExceptionClear(env);
-        methodId = NULL;
-    }
-
-    if (methodId) {
-        (*env)->CallStaticVoidMethod(env, clazz, methodId);
-        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
-    } else {
-        Platform_LogError("[CTR Android] Failed to find pickFile method\n");
-    }
-
-    (*env)->DeleteLocalRef(env, activity);
-    (*env)->DeleteLocalRef(env, clazz);
-}
-
+/* Optional asset folder override from the activity's static getStoredAssetPath(): the Wear OS app
+ * returns its app-private assets folder; the phone app has no such method (NULL here), so the
+ * game uses SDL's external storage path, where the launcher imports ctr-u.bin. */
 char* Platform_Android_GetStoredPath(void) {
     JNIEnv* env = (JNIEnv*)SDL_GetAndroidJNIEnv();
     if (!env) return NULL;
@@ -63,28 +42,5 @@ char* Platform_Android_GetStoredPath(void) {
     return result;
 }
 
-int Platform_Android_IsPickerActive(void) {
-    JNIEnv* env = (JNIEnv*)SDL_GetAndroidJNIEnv();
-    if (!env) return 0;
-    jobject activity = (jobject)SDL_GetAndroidActivity();
-    if (!activity) return 0;
-    jclass clazz = (*env)->GetObjectClass(env, activity);
-    if (!clazz) return 0;
-    jmethodID methodId = (*env)->GetStaticMethodID(env, clazz, "isPickerActive", "()Z");
-    if ((*env)->ExceptionCheck(env)) {
-        (*env)->ExceptionClear(env);
-        methodId = NULL;
-    }
-
-    jboolean result = JNI_FALSE;
-    if (methodId) {
-        result = (*env)->CallStaticBooleanMethod(env, clazz, methodId);
-        if ((*env)->ExceptionCheck(env)) (*env)->ExceptionClear(env);
-    }
-
-    (*env)->DeleteLocalRef(env, activity);
-    (*env)->DeleteLocalRef(env, clazz);
-    return result == JNI_TRUE;
-}
 
 #endif
