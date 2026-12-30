@@ -15,6 +15,7 @@ cp "$REPO/build-with-rom.sh" "$REPO/VERSION" "$R/"
 cp "$REPO/android/native.gradle" "$R/android/"
 ln -s "$REPO/externals" "$R/externals"
 ln -s "$REPO/tools" "$R/tools"
+ln -s "$REPO/cmake" "$R/cmake"
 MAKE="python3 $REPO/tests/make_synthetic_disc.py"
 failures=0
 
