@@ -108,7 +108,7 @@ if [[ -z "$SDK" ]]; then
 fi
 
 missing=()
-[[ -f "$ROOT/externals/SDL/CMakeLists.txt" ]] || missing+=("SDL sources: run  git submodule update --init --recursive")
+[[ -f "$ROOT/externals/SDL/CMakeLists.txt" && -f "$ROOT/externals/libchdr/CMakeLists.txt" ]] || missing+=("the bundled libraries: run  git submodule update --init --recursive")
 CC_BIN="$(command -v "${CC:-cc}" || command -v gcc || command -v clang || true)"
 [[ -n "$CC_BIN" ]] || missing+=("a C compiler (Debian/Ubuntu: sudo apt install build-essential)")
 CMAKE="$(command -v cmake || true)"
