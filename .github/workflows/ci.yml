@@ -73,7 +73,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install NDK/CMake
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;27.2.12479018" > /dev/null
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;27.2.12479018" "ndk;29.0.14206865" > /dev/null
       - name: Verify our Gradle wrapper (the vendored SDL android-project has its own)
         run: |
           echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  android/gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
@@ -82,6 +82,10 @@ jobs:
           validate-wrappers: false
       - name: build-with-rom.sh and "no game data" gate (synthetic discs)
         run: tests/build_with_rom_test.sh
+      - name: 64-bit build against the 32-bit one (headless, synthetic game files)
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends gcc-multilib
+          python3 tests/ptr32/run.py --ndk "$ANDROID_HOME/ndk/29.0.14206865"
       - name: Build debug APKs
         working-directory: android
         run: ./gradlew --no-daemon :wear:assembleDebug :companion:assembleDebug :app:assembleDebug

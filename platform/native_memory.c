@@ -41,7 +41,7 @@ CTR_STATIC_ASSERT(sizeof(union NativeScratchpadStorage) == CTR_SCRATCHPAD_SIZE);
 global_variable char s_mempackMemory[CTR_NATIVE_MEMPACK_BUFFER_SIZE];
 global_variable struct PlatformMempackArena s_mempackArena;
 global_variable union NativeScratchpadStorage s_scratchpadMemory;
-u8 *gCTRNativeScratchpadBase;
+u8 *CTR_PTR32 gCTRNativeScratchpadBase;
 
 void Platform_InitScratchpad(void)
 {

@@ -84,7 +84,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - if: steps.keys.outputs.present == 'true'
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;27.0.12077973" > /dev/null
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;27.2.12479018" "ndk;29.0.14206865" > /dev/null
       - name: Build release-signed APKs
         if: steps.keys.outputs.present == 'true'
         working-directory: android

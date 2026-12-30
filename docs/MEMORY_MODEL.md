@@ -161,3 +161,32 @@ not a truncated host pointer.
 
 Keep game-visible primitive packets retail-shaped; do not reintroduce
 PsyCross's widened primitive packets.
+
+## 64-bit builds
+
+The structs above only work with 4-byte pointers: files on the disc hold them, the layouts are asserted, and
+retail code turns pointers into `int` and back. The arm64-v8a build therefore keeps 32-bit pointers on a 64-bit
+CPU instead of changing the game (the idea of the x32 ABI). There is no emulator and no second copy of the source.
+
+**Compiling** (`tools/ptr32`, driven by `cmake/ptr32.cmake`):
+
+1. `ptr32_source.py` writes a copy of `game/` and `include/` where each pointer is declared `*__ptr32`. Files in
+   `platform/` keep normal pointers, except where they declare one with `CTR_PTR32` (`ctr_compiler.h`).
+2. clang 21 (NDK 29) turns it into LLVM IR. The layout asserts and the type checks run here.
+3. `ptr32_ir.py` rewrites those pointers as `i32`, widened at each access, because clang's arm64 backend cannot
+   lower all of `__ptr32`.
+4. `ptr32_asm.py` stores the addresses in static data relative to themselves, since a 64-bit library cannot have
+   32-bit relocations. `platform/native_ptr32.c` adds the base when the library is loaded.
+
+**Running**: everything the game can point to has to be below 2 GiB. `libctr_native.so` is a small loader
+(`platform/native_android64.c`): it reserves a free range there, loads `libctr_game.so` in it
+(`android_dlopen_ext`) and runs the game on a thread whose stack is also there (`platform/native_lowmem.c`).
+MEMPACK, VRAM and the scratchpad are globals of that library, so they are low too. Code on other threads (SDL's
+audio, the watch overlay) must not hand addresses of its own locals to functions of `game/`.
+
+**Testing**: `tests/ptr32/run.py` runs the 32-bit and the 64-bit game headless on synthetic files and compares the
+GPU log, the sound and all game memory. The 64-bit build there is made with `--checked`, which stops at any
+pointer that does not fit; `-DCTR_PTR32_CHECKED=ON` does the same in an APK.
+
+The 32-bit builds (armeabi-v7a, x86, desktop) use the original sources and the usual NDK clang. None of this
+touches them.

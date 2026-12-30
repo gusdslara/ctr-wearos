@@ -57,6 +57,15 @@ function(ctr_native_add_label_warning_if_supported target warning flag_check)
     endif()
 endfunction()
 
+# arm64-v8a keeps the game's 32-bit pointers (docs/MEMORY_MODEL.md, "64-bit builds"): main.c goes through
+# tools/ptr32 and becomes libctr_game.so, and libctr_native.so is a small loader for it.
+set(CTR_PTR32 OFF)
+if(ANDROID AND CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(CTR_PTR32 ON)
+    # Devices with 16 KiB pages.
+    add_link_options("LINKER:-z,max-page-size=16384")
+endif()
+
 # SDL3
 set(SDL_SHARED ON CACHE BOOL "" FORCE)
 set(SDL_STATIC OFF CACHE BOOL "" FORCE)
@@ -90,11 +99,15 @@ set(SDL_X11_XTEST OFF CACHE BOOL "" FORCE)
 add_subdirectory(externals/SDL)
 
 # CTR Native
-if(ANDROID)
+if(CTR_PTR32)
+    include(cmake/ptr32.cmake)
+    ctr_add_ptr32_game()
+elseif(ANDROID)
     add_library(ctr_native SHARED main.c platform/native_android.c)
 else()
     add_executable(ctr_native main.c platform/gl_updater.c)
 endif()
+if(NOT CTR_PTR32)
 set_target_properties(ctr_native PROPERTIES LINKER_LANGUAGE CXX)
 target_include_directories(ctr_native PRIVATE ${CMAKE_SOURCE_DIR}/include)
 target_compile_definitions(ctr_native PRIVATE
@@ -161,6 +174,7 @@ if(NOT ANDROID)
         LIBRARY_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}")
 endif()
+endif() # NOT CTR_PTR32
 
 # .chd -> raw .bin when importing the player's own disc (libchdr, BSD-3-Clause): on Android in
 # the ROM inbox / disc import (chdconv JNI library), on desktop in the first-run importer.

@@ -1,11 +1,11 @@
 // Shared native build settings for :app and :wear.
 //
-//   -PctrAbis=armeabi-v7a,x86   only these ABIs (default: every ABI in ctrAllAbis)
+//   -PctrAbis=arm64-v8a,x86   only these ABIs (default: every ABI in ctrAllAbis)
 //   -PctrPersonal=true          build of ./build-with-rom.sh: for the owner of the disc only. It carries
 //                               assets/PERSONAL_BUILD.txt, which scripts/check-no-game-data.sh refuses, and
 //                               never updates itself from apps.gustavolara.pro.
 
-ext.ctrAllAbis = ['armeabi-v7a', 'x86']
+ext.ctrAllAbis = ['arm64-v8a', 'armeabi-v7a', 'x86']
 
 def abis = (findProperty('ctrAbis') ?: ctrAllAbis.join(',')).split(',').collect { it.trim() }.findAll { it }
 abis.each { if (!ctrAllAbis.contains(it)) throw new GradleException("ctrAbis: '${it}' is not one of ${ctrAllAbis}") }

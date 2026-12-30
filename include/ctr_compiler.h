@@ -33,6 +33,14 @@
 #define CTR_TRAP() abort()
 #endif
 
+// 64-bit builds keep the game's pointers 32 bits wide (tools/ptr32, docs/MEMORY_MODEL.md). The build adds
+// the qualifier to game/ and include/ by itself; platform code names it where it touches a game pointer slot.
+#if defined(__LP64__)
+#define CTR_PTR32 __ptr32
+#else
+#define CTR_PTR32
+#endif
+
 #if defined(__GNUC__) && !defined(__clang__)
 #define CTR_GCC_OPTIMIZE_O0 __attribute__((optimize("O0")))
 #else

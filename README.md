@@ -24,15 +24,16 @@ Grab the files from the [latest release](https://github.com/gusdslara/ctr-wearos
 
 | File | Device |
 | :--- | :--- |
-| `ctr-wearos-<version>-watch.apk` | Wear OS watch (Wear OS 2+, 32-bit ARM or x86) |
+| `ctr-wearos-<version>-watch.apk` | Wear OS watch (Wear OS 2+; 64-bit ARM, 32-bit ARM or x86) |
 | `ctr-wearos-<version>-phone-companion.apk` | Optional phone app that sends your disc image to the watch over Bluetooth |
-| `ctr-native-<version>-android-phone.apk` | Play on an Android phone or tablet |
+| `ctr-native-<version>-android-phone.apk` | Play on an Android phone or tablet (64-bit ARM, 32-bit ARM or x86) |
 | `ctr-native-<version>-windows-x86.zip` | Windows 10/11 (32-bit build, runs on 64-bit Windows) |
 | `ctr-native-<version>-linux-x86.tar.gz` | Linux x86_64 with 32-bit (i386) libraries |
 | `SHA256SUMS` | Checksums: `sha256sum -c SHA256SUMS --ignore-missing` |
 
-**macOS and iOS are not available.** The engine runs the decompiled PS1 code with 32-bit pointers, and
-current macOS and iOS only run 64-bit code, so there is no build for them.
+**macOS and iOS are not available.** The engine runs the decompiled PS1 code with 32-bit pointers.
+The Android arm64 build has a way around that (*64-bit builds* in [docs/MEMORY_MODEL.md](docs/MEMORY_MODEL.md)), but it
+needs memory below 2 GiB, which macOS and iOS do not give to programs.
 
 ## Install on a watch
 
@@ -107,7 +108,7 @@ For a slow watch or phone: the computer does the disc check and conversion, and 
    ready-to-play `personal/ctr-u.bin` and builds the APKs into `personal/`.
    ```bash
    ./build-with-rom.sh                       # phone and watch, every processor
-   ./build-with-rom.sh --target watch --abi armeabi-v7a
+   ./build-with-rom.sh --target watch --abi arm64-v8a      # or armeabi-v7a, x86
    ```
 3. Install on the device and copy the prepared disc to it (get the serial from `adb devices`):
    ```bash
@@ -120,7 +121,7 @@ the disc work: a `.chd` is converted and checked on the computer, and the game o
 disc is about 600 MB, so it is **not** inside the APK; `--install` copies it next to the app. If you already have a raw
 `.bin`, the public APK plus the normal import gives the same game.
 
-Needs: `bash`, a C compiler, JDK 17 or 21, the Android SDK (platform 34, CMake 3.22.1, NDK) and, for `--install`,
+Needs: `bash`, a C compiler, JDK 17 or 21, the Android SDK (platform 34, CMake 3.22.1, the two NDKs listed below, `python3`) and, for `--install`,
 `adb`. The script lists whatever is missing. `--rom FILE` uses an image from another folder and `--disc-only` skips the
 APKs. The personal APKs are signed with your local debug key unless `CTR_KEYSTORE_PROPERTIES` is set (see *Release
 signing*), they never update themselves, and they cannot be installed over a copy signed with another key: uninstall
@@ -142,7 +143,9 @@ cd ctr-wearos
 | Windows (cross, from Linux) | `cmake -S . -B build-win32 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw-i686.cmake -DCMAKE_BUILD_TYPE=Release && cmake --build build-win32 && ./package-windows.sh` | `dist/*.zip` |
 | Windows (native) | `build.bat` (MSYS2 MinGW32) or `build-msvc.bat` (Visual Studio x86) | `build*/` |
 
-Android needs JDK 17 or 21, the Android SDK, NDK 27.2.12479018 and CMake 3.22.1. Linux needs `gcc-multilib` and the
+Android needs JDK 17 or 21, the Android SDK, NDK 27.2.12479018 and CMake 3.22.1. The arm64-v8a build also needs
+`python3` and NDK 29.0.14206865: its clang compiles the game with 32-bit pointers on a 64-bit CPU
+([docs/MEMORY_MODEL.md](docs/MEMORY_MODEL.md), *64-bit builds*). `-PctrAbis=armeabi-v7a,x86` builds without it. Linux needs `gcc-multilib` and the
 32-bit X11/GL/ALSA development packages.
 
 **Release signing.** `assembleRelease` signs the APKs when `CTR_KEYSTORE_PROPERTIES` points to a properties

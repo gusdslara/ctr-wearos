@@ -8,7 +8,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="$ROOT/personal"
 WORK="$OUT/.work"
 DISC_OUT="$OUT/ctr-u.bin"
-ALL_ABIS="armeabi-v7a x86"
+ALL_ABIS="arm64-v8a armeabi-v7a x86"
+# The arm64 build also compiles the game with the clang of a newer NDK (tools/ptr32).
+NDK64_VERSION="$(sed -n 's/^set(CTR_PTR32_NDK_VERSION "\(.*\)").*/\1/p' "$ROOT/cmake/ptr32.cmake")"
 NDK_VERSION="$(sed -n "s/^ *ndkVersion *= *'\(.*\)'.*/\1/p" "$ROOT/android/native.gradle")"
 CMAKE_VERSION="3.22.1"
 
@@ -126,6 +128,10 @@ if [[ $DISC_ONLY -eq 0 ]]; then
     else
         [[ -d "$SDK/platforms/android-34" ]] || missing+=("Android platform 34 (sdkmanager \"platforms;android-34\")")
         [[ -d "$SDK/ndk/$NDK_VERSION" ]] || missing+=("NDK $NDK_VERSION (sdkmanager \"ndk;$NDK_VERSION\")")
+        if [[ "$ABI" == all || "$ABI" == arm64-v8a ]]; then
+            [[ -d "$SDK/ndk/$NDK64_VERSION" ]] || missing+=("NDK $NDK64_VERSION, for arm64-v8a (sdkmanager \"ndk;$NDK64_VERSION\")")
+            command -v python3 > /dev/null || missing+=("python3, for arm64-v8a")
+        fi
         [[ -d "$SDK/cmake/$CMAKE_VERSION" ]] || missing+=("CMake $CMAKE_VERSION (sdkmanager \"cmake;$CMAKE_VERSION\")")
     fi
 fi

@@ -7,7 +7,7 @@
 #include <macros.h>
 #include <psx/libetc.h>
 
-void (*vsync_callback)(void) = NULL;
+void (*CTR_PTR32 vsync_callback)(void) = NULL;
 global_variable int s_videoMode = -1;
 
 int VSyncCallback(void (*func)(void))
