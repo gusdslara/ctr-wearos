@@ -9,6 +9,7 @@
 #
 # Bloqueia, por nome de entrada (sem diferenciar maiúsculas):
 #   extensões .bin .cue .chd .iso .img .big .xa .str .hwl e nomes que começam com SCUS_
+# e o marcador PERSONAL_BUILD.txt dos APKs pessoais do ./build-with-rom.sh (uso próprio, nunca publicar).
 # Exceção legítima: DebugProbesKt.bin na raiz de um APK (metadado do kotlinx-coroutines).
 
 set -euo pipefail
@@ -19,7 +20,7 @@ if [[ $# -eq 0 ]]; then
 fi
 
 BLOCKED_EXT_RE='\.(bin|cue|chd|iso|img|big|xa|str|hwl)$'
-BLOCKED_NAME_RE='^scus_'
+BLOCKED_NAME_RE='^(scus_|personal_build\.txt$)'
 
 # Lista as entradas do pacote, uma por linha.
 list_entries() {
@@ -76,7 +77,7 @@ for f in "$@"; do
     done <<< "$entries"
 
     if [[ ${#hits[@]} -gt 0 ]]; then
-        echo "FALHOU: $f contém possíveis dados do jogo:" >&2
+        echo "FALHOU: $f contém possíveis dados do jogo ou é um APK pessoal:" >&2
         printf '  %s\n' "${hits[@]}" >&2
         status=1
     else

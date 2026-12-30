@@ -8,30 +8,12 @@ android {
         applicationId "com.ctrnative.wear"
         minSdkVersion 23
         targetSdkVersion 34
-
-        ndk {
-            abiFilters 'armeabi-v7a', 'x86'
-        }
-
-        externalNativeBuild {
-            cmake {
-                arguments "-DANDROID_STL=c++_static", "-DCTR_NATIVE=ON"
-                abiFilters 'armeabi-v7a', 'x86'
-            }
-        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-    }
-
-    externalNativeBuild {
-        cmake {
-            path "../../CMakeLists.txt"
-            version "3.22.1"
         }
     }
 
@@ -61,4 +43,5 @@ dependencies {
     implementation 'com.google.android.gms:play-services-wearable:19.0.0'
 }
 
+apply from: rootProject.file('native.gradle')
 apply from: rootProject.file('signing.gradle')

@@ -62,11 +62,7 @@ files are refused because they lack the XA audio sectors. No internet connection
 | **Bluetooth** | Phone companion app. It switches to Wi-Fi on its own when it can reach the watch. | Slow for a CD image (can take an hour); last resort |
 
 The disc is checked (raw MODE2 sectors, boot file `SCUS_944.26`) and saved as `ctr-u.bin`. You can also push
-it directly:
-
-```bash
-adb push ctr-u.bin /sdcard/Android/data/com.ctrnative.wear/files/assets/ctr-u.bin
-```
+it from a computer with [`./build-with-rom.sh --install SERIAL`](#build-with-your-own-rom-on-a-computer).
 
 ## Watch controls
 
@@ -97,6 +93,39 @@ as `assets/ctr-u.bin` before the first run. On Linux the dialog needs `xdg-deskt
 the 32-bit runtime libraries (on Debian/Ubuntu: `sudo dpkg --add-architecture i386` and install
 `libc6:i386 libgl1:i386 libasound2:i386 libx11-6:i386`). The `README.txt` inside each archive has the details.
 
+## Build with your own ROM on a computer
+
+For a slow watch or phone: the computer does the disc check and conversion, and the device only receives the result.
+
+1. Clone the repository and put your own disc image in its root folder: a raw `.bin`, a `.cue` with its `.bin`, a
+   `.chd`, or a raw-sector `.iso`/`.img`.
+   ```bash
+   git clone --recursive https://github.com/gusdslara/ctr-wearos.git
+   cd ctr-wearos
+   ```
+2. Run the script. It finds the image, checks it (raw 2352-byte sectors, boot file `SCUS_944.26`), writes the
+   ready-to-play `personal/ctr-u.bin` and builds the APKs into `personal/`.
+   ```bash
+   ./build-with-rom.sh                       # phone and watch, every processor
+   ./build-with-rom.sh --target watch --abi armeabi-v7a
+   ```
+3. Install on the device and copy the prepared disc to it (get the serial from `adb devices`):
+   ```bash
+   ./build-with-rom.sh --target watch --install SERIAL
+   ```
+
+**What this does and does not do here.** The game's code is already compiled in every APK of this project, so there is
+no code to translate or recompile from your ROM, neither on the computer nor on the device. What the script saves is
+the disc work: a `.chd` is converted and checked on the computer, and the game opens straight away on the device. The
+disc is about 600 MB, so it is **not** inside the APK; `--install` copies it next to the app. If you already have a raw
+`.bin`, the public APK plus the normal import gives the same game.
+
+Needs: `bash`, a C compiler, JDK 17 or 21, the Android SDK (platform 34, CMake 3.22.1, NDK) and, for `--install`,
+`adb`. The script lists whatever is missing. `--rom FILE` uses an image from another folder and `--disc-only` skips the
+APKs. The personal APKs are signed with your local debug key unless `CTR_KEYSTORE_PROPERTIES` is set (see *Release
+signing*), they never update themselves, and they cannot be installed over a copy signed with another key: uninstall
+that one first. Everything in `personal/` is for your own use; do not publish it.
+
 ## Build from source
 
 ```bash
@@ -113,7 +142,7 @@ cd ctr-wearos
 | Windows (cross, from Linux) | `cmake -S . -B build-win32 -DCMAKE_TOOLCHAIN_FILE=cmake/toolchain-mingw-i686.cmake -DCMAKE_BUILD_TYPE=Release && cmake --build build-win32 && ./package-windows.sh` | `dist/*.zip` |
 | Windows (native) | `build.bat` (MSYS2 MinGW32) or `build-msvc.bat` (Visual Studio x86) | `build*/` |
 
-Android needs JDK 17 or 21, the Android SDK, NDK 27 and CMake 3.22.1. Linux needs `gcc-multilib` and the
+Android needs JDK 17 or 21, the Android SDK, NDK 27.2.12479018 and CMake 3.22.1. Linux needs `gcc-multilib` and the
 32-bit X11/GL/ALSA development packages.
 
 **Release signing.** `assembleRelease` signs the APKs when `CTR_KEYSTORE_PROPERTIES` points to a properties

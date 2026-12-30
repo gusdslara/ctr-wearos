@@ -52,5 +52,12 @@ android {
                 signingConfig signingConfigs.release
             }
         }
+    } else if (findProperty('ctrPersonal') == 'true') {
+        // Personal builds (build-with-rom.sh) without a release keystore: the local debug key.
+        buildTypes {
+            release {
+                signingConfig signingConfigs.debug
+            }
+        }
     }
 }

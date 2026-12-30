@@ -31,3 +31,12 @@ local.properties
 *.aar
 captures/
 *.keystore
+
+# Your own disc and what build-with-rom.sh makes from it: never commit, never publish
+/personal/
+/*.[bB][iI][nN]
+/*.[cC][uU][eE]
+/*.[cC][hH][dD]
+/*.[iI][sS][oO]
+/*.[iI][mM][gG]
+__pycache__/

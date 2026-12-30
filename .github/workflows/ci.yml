@@ -73,13 +73,15 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Install NDK/CMake
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;27.0.12077973" > /dev/null
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" "ndk;27.2.12479018" > /dev/null
       - name: Verify our Gradle wrapper (the vendored SDL android-project has its own)
         run: |
           echo "498495120a03b9a6ab5d155f5de3c8f0d986a449153702fb80fc80e134484f17  android/gradle/wrapper/gradle-wrapper.jar" | sha256sum -c -
       - uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: false
+      - name: build-with-rom.sh and "no game data" gate (synthetic discs)
+        run: tests/build_with_rom_test.sh
       - name: Build debug APKs
         working-directory: android
         run: ./gradlew --no-daemon :wear:assembleDebug :companion:assembleDebug :app:assembleDebug

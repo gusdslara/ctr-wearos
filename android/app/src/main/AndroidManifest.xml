@@ -40,6 +40,8 @@
 
         <!-- Atualização automática e avisos (gl-updater, apps.gustavolara.pro) -->
         <meta-data android:name="pro.gustavolara.apps.APP_ID" android:value="ctr-wearos" />
+        <!-- false only in personal builds (build-with-rom.sh), or the public version would replace them -->
+        <meta-data android:name="pro.gustavolara.apps.ENABLED" android:value="${ctrUpdaterEnabled}" />
     </application>
 
 </manifest>

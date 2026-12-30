@@ -41,7 +41,8 @@ disc image through the system file picker:
 2. The disc is checked (boot file `SCUS_944.26`) and kept only as
    `/storage/emulated/0/Android/data/com.ctrnative/files/assets/ctr-u.bin` (the game streams from it).
    Temporary copies are deleted; your original file is not changed. No storage permission is needed.
-3. You can also `adb push ctr-u.bin` to that path before the first launch.
+3. Or prepare it on a computer and copy it with `./build-with-rom.sh --install SERIAL` (see the main README).
+   A plain `adb push` to that path before the first launch creates folders the app may not read on Android 11+.
 
 Updating from 0.1.0-beta.7.3 or older removes, once, the copies the old in-game picker left in the
 app's internal storage (a valid `ctr-u.bin` there is moved to the path above first).

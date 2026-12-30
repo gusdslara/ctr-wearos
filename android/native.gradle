@@ -1,0 +1,44 @@
+// Shared native build settings for :app and :wear.
+//
+//   -PctrAbis=armeabi-v7a,x86   only these ABIs (default: every ABI in ctrAllAbis)
+//   -PctrPersonal=true          build of ./build-with-rom.sh: for the owner of the disc only. It carries
+//                               assets/PERSONAL_BUILD.txt, which scripts/check-no-game-data.sh refuses, and
+//                               never updates itself from apps.gustavolara.pro.
+
+ext.ctrAllAbis = ['armeabi-v7a', 'x86']
+
+def abis = (findProperty('ctrAbis') ?: ctrAllAbis.join(',')).split(',').collect { it.trim() }.findAll { it }
+abis.each { if (!ctrAllAbis.contains(it)) throw new GradleException("ctrAbis: '${it}' is not one of ${ctrAllAbis}") }
+def personal = findProperty('ctrPersonal') == 'true'
+
+android {
+    ndkVersion = '27.2.12479018'
+
+    defaultConfig {
+        ndk {
+            abiFilters(*abis)
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_static', '-DCTR_NATIVE=ON'
+                abiFilters(*abis)
+            }
+        }
+        manifestPlaceholders['ctrUpdaterEnabled'] = personal ? 'false' : 'true'
+    }
+
+    externalNativeBuild {
+        cmake {
+            path '../../CMakeLists.txt'
+            version '3.22.1'
+        }
+    }
+}
+
+if (personal) {
+    def markerDir = layout.buildDirectory.dir('generated/personal-marker').get().asFile
+    def marker = new File(markerDir, 'PERSONAL_BUILD.txt')
+    markerDir.mkdirs()
+    marker.text = 'Personal build made with build-with-rom.sh. For the owner of the disc only: do not publish.\n'
+    android.sourceSets.main.assets.srcDir markerDir
+}
