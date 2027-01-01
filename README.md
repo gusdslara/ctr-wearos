@@ -5,14 +5,25 @@
 [![License: GPL-3.0](https://img.shields.io/github/license/gusdslara/ctr-wearos)](LICENSE)
 ![Platforms](https://img.shields.io/badge/platforms-Wear%20OS%20%7C%20Android%20%7C%20Windows%20%7C%20Linux-informational)
 
-A native C port of **Crash Team Racing** (PS1, 1999) that runs on **Wear OS smartwatches**, built on the
-[CTR-ModSDK](https://github.com/CTR-tools/CTR-ModSDK) decompilation and the
-[CTR Native](https://github.com/CTR-tools/ctr-native) engine, with an input stack designed for a round
-watch screen: tilt-to-steer gyroscope driving and bezel-mapped touch buttons. The same code also builds for
-Android phones, Windows and Linux.
+**This is a fork of [ctr-native-android](https://github.com/Simon358/ctr-native-android) by Simon358**, the Android port
+of [CTR Native](https://github.com/CTR-tools/ctr-native) by the CTR-tools team, which comes from their
+[CTR-ModSDK](https://github.com/CTR-tools/CTR-ModSDK) decompilation of **Crash Team Racing** (PS1, 1999). The
+decompilation and the engine are theirs: for those, go to the originals. Our version adds:
 
-> **You need your own legally obtained copy of the game.** No build contains game data. See
-> [Legal](#legal).
+- a **Wear OS front end**: steering by turning your wrist, and touch buttons around the bezel;
+- **64-bit ARM** builds, next to the 32-bit ones that Galaxy Watches need;
+- **disc transfer to the watch** by QR code, by the watch's own network, or from a phone companion app;
+- `.cue`/`.bin`/`.chd` import with a check of the disc, on the watch, the phone and the desktop.
+
+> **Bring your own disc.** We do not host, include, send or link to disc images or BIOS files. You need your own
+> legally obtained copy of Crash Team Racing (NTSC-U). See [Legal](#legal).
+
+**How the game runs:** native code on every platform. The game was decompiled to C and is compiled into each app; there
+is no PS1 CPU emulator and nothing is translated on your device. The PlayStation's video, sound and disc functions are
+reimplemented by the engine.
+
+**What was tested:** this is a beta. The 64-bit ARM version was compared with the 32-bit one in automatic tests with
+synthetic files and opened in emulators; it was **not tested with the real disc or on a physical device**.
 
 <p align="center">
   <img src="watch_ctr_gyro_demo.png" alt="Crash Team Racing running on a Wear OS watch with gyroscope steering and the circular touch overlay" width="800">
